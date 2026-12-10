@@ -85,9 +85,22 @@ const elements = {
   regression: document.querySelector("#regression-slope"),
   groupResults: document.querySelector("#group-results"),
   continueButton: document.querySelector("#continue-button"),
+  gameOverRounds: document.querySelector("#game-over-rounds"),
+  gameOverError: document.querySelector("#game-over-error"),
   gameOverCoins: document.querySelector("#game-over-coins"),
   gameOverMessage: document.querySelector("#game-over-message"),
+  pearsonCategoryStat: document.querySelector("#pearson-category-stat"),
+  pearsonCategoryValue: document.querySelector("#pearson-category-value"),
+  spearmanCategoryStat: document.querySelector("#spearman-category-stat"),
+  spearmanCategoryValue: document.querySelector("#spearman-category-value"),
+  slopeCategoryStat: document.querySelector("#slope-category-stat"),
+  slopeCategoryValue: document.querySelector("#slope-category-value"),
   highscore: document.querySelector("#highscore-value"),
+  reviewRoundsButton: document.querySelector("#review-rounds-button"),
+  roundReview: document.querySelector("#round-review"),
+  roundReviewTitle: document.querySelector("#round-review-title"),
+  closeRoundReviewButton: document.querySelector("#close-round-review-button"),
+  roundReviewList: document.querySelector("#round-review-list"),
   newGameButton: document.querySelector("#new-game-button"),
   mainMenuButton: document.querySelector("#main-menu-button"),
   subtitle: document.querySelector("#subtitle"),
@@ -185,8 +198,17 @@ function applyTexts() {
   elements.menuConfirmNo.textContent = TEXTS.no;
   elements.resolutionTitle.textContent = TEXTS.resolutionTitle;
   document.querySelector("#game-over-title").textContent = TEXTS.gameOverTitle;
+  document.querySelector("#game-over-rounds-label").textContent = TEXTS.gameOverRounds;
+  document.querySelector("#game-over-error-label").textContent = TEXTS.averageError;
   document.querySelector("#game-over-coins-label").textContent = TEXTS.gameOverCoins;
+  document.querySelector("#category-stats-title").textContent = TEXTS.categoryStatsTitle;
+  document.querySelector("#pearson-category-label").textContent = TEXTS.pearson;
+  document.querySelector("#spearman-category-label").textContent = TEXTS.spearman;
+  document.querySelector("#slope-category-label").textContent = TEXTS.regressionSlope;
   document.querySelector("#highscore-label").textContent = TEXTS.highscore;
+  elements.reviewRoundsButton.textContent = TEXTS.reviewRounds;
+  elements.roundReviewTitle.textContent = TEXTS.roundReviewTitle;
+  elements.closeRoundReviewButton.textContent = TEXTS.closeReview;
   elements.newGameButton.textContent = TEXTS.newGame;
   setIconLabel(elements.mainMenuButton, "burg", TEXTS.mainMenu);
   setIconLabel(elements.continueButton, "pfeil", TEXTS.continue);
@@ -212,6 +234,12 @@ function applyTexts() {
   } else if (state.phase === "gameover") {
     elements.gameOverMessage.textContent = highscoreBeatenThisGame
       ? TEXTS.newHighscore : TEXTS.highscoreUnchanged;
+    renderRoundReview();
+    renderCategoryStats();
+    elements.gameOverRounds.textContent = String(state.completedRounds);
+    elements.gameOverError.textContent = state.completedRounds
+      ? formatNumber(state.totalError / state.completedRounds)
+      : "–";
   }
   updateStatus();
 }
@@ -472,6 +500,90 @@ function updateCoinDisplay(previousCoins = state.coins) {
       coinAnimationTimer = undefined;
     }
   }, 70);
+}
+
+function resetRoundReview() {
+  elements.roundReview.hidden = true;
+  elements.reviewRoundsButton.hidden = false;
+}
+
+function renderCategoryStats() {
+  const entries = {
+    pearson: state.roundHistory.filter((entry) => entry.result.coefficient === "pearson"),
+    spearman: state.roundHistory.filter((entry) => entry.result.coefficient === "spearman"),
+    slope: state.roundHistory.filter((entry) => entry.result.coefficient === "slope"),
+  };
+
+  const categoryStatElements = {
+    pearson: [elements.pearsonCategoryStat, elements.pearsonCategoryValue],
+    spearman: [elements.spearmanCategoryStat, elements.spearmanCategoryValue],
+    slope: [elements.slopeCategoryStat, elements.slopeCategoryValue],
+  };
+
+  for (const [category, [container, valueElement]] of Object.entries(categoryStatElements)) {
+    container.hidden = !variant.categories.includes(category);
+    const roundEntries = entries[category];
+    if (roundEntries.length === 0) {
+      valueElement.textContent = TEXTS.categoryNoRounds;
+      continue;
+    }
+    const tolerance = category === "slope" ? 0.10 : 0.05;
+    const correctRounds = roundEntries.filter(
+      (entry) => entry.result.error <= tolerance,
+    ).length;
+    valueElement.textContent = TEXTS.categoryCorrectRounds(
+      correctRounds,
+      roundEntries.length,
+    );
+  }
+}
+
+function renderRoundReview() {
+  elements.roundReviewList.replaceChildren();
+  for (const entry of state.roundHistory) {
+    const item = document.createElement("li");
+    item.classList.toggle("lost-life", entry.result.livesChange < 0);
+    const summary = document.createElement("strong");
+    const fullSummary = TEXTS.roundReviewItem(
+      entry.round,
+      CATEGORY_NAMES[entry.result.coefficient](),
+      formatNumber(entry.result.estimate),
+      formatNumber(entry.result.actual),
+      formatNumber(entry.result.error),
+    );
+    const separatorIndex = fullSummary.indexOf(" · ");
+    const roundLabel = document.createElement("span");
+    roundLabel.className = entry.result.livesChange < 0 ? "lost-life-round" : "";
+    roundLabel.textContent = separatorIndex >= 0
+      ? fullSummary.slice(0, separatorIndex)
+      : fullSummary;
+    summary.append(roundLabel);
+    if (separatorIndex >= 0) {
+      summary.append(document.createTextNode(fullSummary.slice(separatorIndex)));
+    }
+    const outcome = document.createElement("span");
+    const coins = entry.result.coinsChange;
+    outcome.textContent = coins > 0
+      ? `+${coins} ${TEXTS.coins}`
+      : entry.result.livesChange < 0
+        ? `−1 ${TEXTS.life}`
+        : TEXTS.noChange;
+    const details = document.createElement("div");
+    details.className = "round-review-details";
+    const plotContainer = document.createElement("div");
+    plotContainer.className = "round-review-plot";
+    details.append(plotContainer);
+    const svg = renderPlot(plotContainer, entry.scenario.points, {
+      random: createRng(entry.scenario.seed).random,
+    });
+    drawRegressionLine(svg, entry.scenario.points, {
+      color: entry.result.coefficient === "slope" ? "var(--regression)" : "#416b38",
+      strokeWidth: 2,
+    });
+
+    item.append(summary, outcome, details);
+    elements.roundReviewList.append(item);
+  }
 }
 
 function updateStatus({ previousLives = state.lives, previousCoins = state.coins } = {}) {
@@ -796,6 +908,10 @@ elements.form.addEventListener("submit", (event) => {
 elements.continueButton.addEventListener("click", () => {
   state = advanceRound(state);
   if (state.phase === "gameover") {
+    elements.gameOverRounds.textContent = String(state.completedRounds);
+    elements.gameOverError.textContent = state.completedRounds
+      ? formatNumber(state.totalError / state.completedRounds)
+      : "–";
     elements.gameOverCoins.textContent = String(state.coins);
     elements.highscore.textContent = String(highscore);
     elements.gameOverMessage.textContent = highscoreBeatenThisGame
@@ -817,6 +933,9 @@ elements.continueButton.addEventListener("click", () => {
     }
     elements.gameScreen.hidden = true;
     elements.gameOverScreen.hidden = false;
+    resetRoundReview();
+    renderRoundReview();
+    renderCategoryStats();
     elements.newGameButton.focus();
     return;
   }
@@ -845,7 +964,20 @@ elements.rulesButton.addEventListener("click", () => {
   });
 });
 
+elements.reviewRoundsButton.addEventListener("click", () => {
+  elements.roundReview.hidden = false;
+  elements.reviewRoundsButton.hidden = true;
+  elements.closeRoundReviewButton.focus();
+});
+
+elements.closeRoundReviewButton.addEventListener("click", () => {
+  elements.roundReview.hidden = true;
+  elements.reviewRoundsButton.hidden = false;
+  elements.reviewRoundsButton.focus();
+});
+
 elements.newGameButton.addEventListener("click", () => {
+  resetRoundReview();
   state = createGameState(highscore);
   highscoreBeatenThisGame = false;
   beginRound();
@@ -864,6 +996,7 @@ elements.menuConfirmNo.addEventListener("click", () => {
 });
 
 elements.menuConfirmYes.addEventListener("click", () => {
+  resetRoundReview();
   state = createGameState(highscore);
   highscoreBeatenThisGame = false;
   elements.menuConfirmation.hidden = true;
@@ -878,6 +1011,7 @@ elements.menuConfirmYes.addEventListener("click", () => {
 });
 
 elements.mainMenuButton.addEventListener("click", () => {
+  resetRoundReview();
   state = createGameState(highscore);
   highscoreBeatenThisGame = false;
   elements.gameOverScreen.hidden = true;

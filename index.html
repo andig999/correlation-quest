@@ -107,8 +107,46 @@
           <h2 id="game-over-title"></h2>
           <div id="end-characters" class="end-characters"></div>
           <p id="game-over-message" class="end-message"></p>
-          <p class="end-score"><span id="game-over-coins-label"></span><span class="icon" data-icon="muenze"></span> <strong id="game-over-coins"></strong></p>
+          <dl class="game-over-stats">
+            <div>
+              <dt id="game-over-rounds-label"></dt>
+              <dd id="game-over-rounds"></dd>
+            </div>
+            <div>
+              <dt id="game-over-error-label"></dt>
+              <dd id="game-over-error"></dd>
+            </div>
+            <div>
+              <dt id="game-over-coins-label"></dt>
+              <dd><span class="icon" data-icon="muenze"></span> <strong id="game-over-coins"></strong></dd>
+            </div>
+          </dl>
+          <section class="category-stats" aria-labelledby="category-stats-title">
+            <h3 id="category-stats-title"></h3>
+            <dl>
+              <div id="pearson-category-stat">
+                <dt id="pearson-category-label"></dt>
+                <dd id="pearson-category-value"></dd>
+              </div>
+              <div id="spearman-category-stat">
+                <dt id="spearman-category-label"></dt>
+                <dd id="spearman-category-value"></dd>
+              </div>
+              <div id="slope-category-stat">
+                <dt id="slope-category-label"></dt>
+                <dd id="slope-category-value"></dd>
+              </div>
+            </dl>
+          </section>
           <p class="end-highscore"><span class="icon" data-icon="pokal"></span><span id="highscore-label"></span>: <strong id="highscore-value"></strong></p>
+          <button id="review-rounds-button" class="review-rounds-button" type="button"></button>
+          <section id="round-review" class="round-review" hidden>
+            <div class="round-review-header">
+              <h3 id="round-review-title"></h3>
+              <button id="close-round-review-button" type="button"></button>
+            </div>
+            <ol id="round-review-list" class="round-review-list"></ol>
+          </section>
           <div class="end-actions">
             <button id="new-game-button" type="button"></button>
             <button id="main-menu-button" type="button"></button>

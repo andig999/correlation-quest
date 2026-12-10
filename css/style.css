@@ -873,14 +873,166 @@ input:focus-visible {
   font-weight: 700;
 }
 
+.game-over-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0.65rem 0;
+  border: 2px solid #836c49;
+  background: #f3e7cb;
+}
+
+.game-over-stats div {
+  padding: 0.55rem 0.35rem;
+}
+
+.game-over-stats div + div {
+  border-left: 2px solid #836c49;
+}
+
+.game-over-stats dt {
+  color: #554832;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.game-over-stats dd {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  margin: 0.2rem 0 0;
+  color: var(--pearson);
+  font-size: 1.15rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
 .end-score strong {
   color: var(--pearson);
   font-size: 1.25rem;
   font-variant-numeric: tabular-nums;
 }
 
+.category-stats {
+  margin: 0.65rem 0;
+  border: 2px solid #836c49;
+  background: #fffaf0;
+}
+
+.category-stats h3 {
+  margin: 0;
+  padding: 0.45rem 0.6rem;
+  border-bottom: 2px solid #836c49;
+  background: #f3e7cb;
+  font-size: 0.82rem;
+}
+
+.category-stats dl {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+}
+
+.category-stats dl div {
+  padding: 0.5rem 0.35rem;
+}
+
+.category-stats dl div + div {
+  border-left: 2px solid #836c49;
+}
+
+.category-stats dt {
+  color: #554832;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.category-stats dd {
+  margin: 0.2rem 0 0;
+  color: var(--pearson);
+  font-size: 0.78rem;
+  font-weight: 800;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+}
+
 .end-highscore {
+  margin-bottom: 0.65rem;
   font-weight: 750;
+}
+
+.review-rounds-button {
+  margin-bottom: 0.65rem;
+}
+
+.round-review {
+  max-height: min(21rem, 48dvh);
+  margin: 0.65rem 0;
+  overflow-y: auto;
+  border: 2px solid #836c49;
+  background: #fffaf0;
+  text-align: left;
+}
+
+.round-review-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.55rem 0.65rem;
+  border-bottom: 2px solid #836c49;
+}
+
+.round-review-header h3 {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.round-review-header button {
+  min-width: auto;
+  flex: none;
+}
+
+.round-review-list {
+  margin: 0;
+  padding: 0.4rem 1.8rem;
+}
+
+.round-review-list li {
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.5rem 0;
+}
+
+.round-review-list li + li {
+  border-top: 1px solid #c9b184;
+}
+
+.round-review-list strong {
+  line-height: 1.55;
+}
+
+.round-review-list .lost-life-round {
+  color: #b42318;
+}
+
+.round-review-list span {
+  color: #554832;
+  font-weight: 750;
+}
+
+.round-review-details {
+  margin-top: 0.35rem;
+}
+
+.round-review-plot {
+  width: min(100%, 13rem);
+  aspect-ratio: 1;
+}
+
+.round-review-plot .scatterplot {
+  width: 100%;
+  height: 100%;
 }
 
 [hidden] {
