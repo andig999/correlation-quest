@@ -199,7 +199,7 @@ function applyTexts() {
   elements.resolutionTitle.textContent = TEXTS.resolutionTitle;
   document.querySelector("#game-over-title").textContent = TEXTS.gameOverTitle;
   document.querySelector("#game-over-rounds-label").textContent = TEXTS.gameOverRounds;
-  document.querySelector("#game-over-error-label").textContent = TEXTS.averageError;
+  document.querySelector("#game-over-error-label").textContent = TEXTS.gameOverCorrect;
   document.querySelector("#game-over-coins-label").textContent = TEXTS.gameOverCoins;
   document.querySelector("#category-stats-title").textContent = TEXTS.categoryStatsTitle;
   document.querySelector("#pearson-category-label").textContent = TEXTS.pearson;
@@ -237,9 +237,7 @@ function applyTexts() {
     renderRoundReview();
     renderCategoryStats();
     elements.gameOverRounds.textContent = String(state.completedRounds);
-    elements.gameOverError.textContent = state.completedRounds
-      ? formatNumber(state.totalError / state.completedRounds)
-      : "–";
+    elements.gameOverError.textContent = `${countCorrectRounds(state.roundHistory)}/${state.completedRounds}`;
   }
   updateStatus();
 }
@@ -505,6 +503,13 @@ function updateCoinDisplay(previousCoins = state.coins) {
 function resetRoundReview() {
   elements.roundReview.hidden = true;
   elements.reviewRoundsButton.hidden = false;
+}
+
+function countCorrectRounds(entries) {
+  return entries.filter((entry) => {
+    const tolerance = entry.result.coefficient === "slope" ? 0.10 : 0.05;
+    return entry.result.error <= tolerance;
+  }).length;
 }
 
 function renderCategoryStats() {
@@ -909,9 +914,7 @@ elements.continueButton.addEventListener("click", () => {
   state = advanceRound(state);
   if (state.phase === "gameover") {
     elements.gameOverRounds.textContent = String(state.completedRounds);
-    elements.gameOverError.textContent = state.completedRounds
-      ? formatNumber(state.totalError / state.completedRounds)
-      : "–";
+    elements.gameOverError.textContent = `${countCorrectRounds(state.roundHistory)}/${state.completedRounds}`;
     elements.gameOverCoins.textContent = String(state.coins);
     elements.highscore.textContent = String(highscore);
     elements.gameOverMessage.textContent = highscoreBeatenThisGame
