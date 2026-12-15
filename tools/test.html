@@ -376,6 +376,13 @@
         points: [{ x: 0.05, y: 0.05 }, { x: 0.5, y: 0.5 }, { x: 0.95, y: 0.95 }],
       };
       const preciseRound = resolveRound(startRound(createGameState(), exactScenario), 0.95);
+      check("Abgeschlossene Runden werden in der Spielhistorie gespeichert",
+        preciseRound.roundHistory.length === 1
+          && preciseRound.roundHistory[0].round === 1
+          && preciseRound.roundHistory[0].result.estimate === 0.95);
+      check("Die Spielhistorie speichert die zugehörigen Plot-Punkte",
+        preciseRound.roundHistory[0].scenario.points.length === exactScenario.points.length
+          && preciseRound.roundHistory[0].scenario.points[0].x === exactScenario.points[0].x);
       check("Spielregel: Treffer bei 3 Leben belässt Leben bei 3 und bringt 5 Münzen",
         preciseRound.result.error === 0.05
           && preciseRound.coins === 5 && preciseRound.lives === 3);

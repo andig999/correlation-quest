@@ -22,6 +22,7 @@ export function createGameState(highscore = 0) {
     normalRounds: 0,
     scenario: null,
     result: null,
+    roundHistory: [],
   };
 }
 
@@ -97,6 +98,29 @@ export function resolveRound(state, estimate) {
       metrics,
       averageError: (state.totalError + scoringError) / completedRounds,
     },
+    roundHistory: [
+      ...state.roundHistory,
+      {
+        round: state.round,
+        scenario: {
+          type: scenario.type,
+          coefficient: scenario.coefficient,
+          n: scenario.n,
+          seed: scenario.seed,
+          points: scenario.points.map((point) => ({ ...point })),
+          groups: scenario.groups ? [...scenario.groups] : undefined,
+          outlierIndex: scenario.outlierIndex,
+        },
+        result: {
+          coefficient: scenario.coefficient,
+          estimate,
+          actual,
+          error,
+          coinsChange,
+          livesChange,
+        },
+      },
+    ],
   };
 }
 
